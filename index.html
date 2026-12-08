@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Membership Gym</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- HALAMAN LOGIN -->
+  <section id="login-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-badge">GYM PORTAL</div>
+      <h1>Sistem Membership Gym</h1>
+      <p class="subtitle">Masuk dengan akun staf untuk mengelola data member dan presensi.</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="admin@gym.id" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary full-width">Masuk</button>
+        <p id="login-error" class="error-text" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- HALAMAN DASHBOARD UTAMA -->
+  <div id="app-view" class="app-layout" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">GYM SYSTEM</div>
+        <h2>Membership & Presensi</h2>
+        <small id="user-email-label" class="muted"></small>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn" data-tab="kelola-staf" id="nav-kelola-staf" hidden>Kelola Staf</button>
+        <button class="nav-btn active" data-tab="laporan">Laporan</button>
+        <button class="nav-btn" data-tab="checkin">Check-in Member</button>
+        <button class="nav-btn" data-tab="checkin-hari-ini">Check-in Hari Ini</button>
+        <button class="nav-btn" data-tab="daftar-baru">Daftar Member Baru</button>
+        <button class="nav-btn" data-tab="semua-member">Semua Member</button>
+        <button class="nav-btn" data-tab="cari-member">Cari Member</button>
+        <button class="nav-btn" data-tab="perpanjang">Perpanjang</button>
+        <button class="nav-btn" data-tab="kedaluwarsa">Kedaluwarsa (<=7 Hari)</button>
+        <button class="nav-btn" data-tab="riwayat">Riwayat Kehadiran</button>
+        <button class="nav-btn" data-tab="hapus">Hapus Member</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="btn btn-outline full-width">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- KELOLA STAF (KHUSUS SUPER ADMIN) -->
+        <section id="tab-kelola-staf" class="tab-panel">
+            <div class="panel-header">
+                <div>
+                <h2>Kelola Akun Staf Operasional</h2>
+                <p class="subtitle">Buat akun login baru untuk staf operasional (hanya akses operasional member & presensi).</p>
+                </div>
+            </div>
+
+            <div class="card narrow-card">
+                <form id="buat-staf-form">
+                <div class="form-group">
+                    <label for="staf-nama">Nama Lengkap Staf</label>
+                    <input type="text" id="staf-nama" placeholder="Rina Wijaya" required />
+                </div>
+                <div class="form-group">
+                    <label for="staf-email">Email Login</label>
+                    <input type="email" id="staf-email" placeholder="rina@gym.id" required />
+                </div>
+                <div class="form-group">
+                    <label for="staf-password">Password Awal (min. 6 karakter)</label>
+                    <input type="password" id="staf-password" minlength="6" placeholder="Minimal 6 karakter" required />
+                </div>
+                <div class="form-group">
+                    <label for="staf-role">Hak Akses</label>
+                    <select id="staf-role">
+                    <option value="staf" selected>Staf Operasional (Hanya Operasional)</option>
+                    <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Buat Akun Staf</button>
+                </form>
+                <div id="buat-staf-result" class="result-box" hidden></div>
+            </div>
+
+            <div class="card table-card" id="table-daftar-staf"></div>
+        </section>
+        <div id="toast" class="toast" hidden></div>
+    
+      <!-- 7. LAPORAN -->
+      <section id="tab-laporan" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Laporan Membership & Kunjungan</h2>
+            <p class="subtitle">Ringkasan status keanggotaan, pendapatan akumulasi, dan kehadiran.</p>
+          </div>
+          <button class="btn btn-secondary" data-refresh>Refresh Data</button>
+        </div>
+
+        <div class="stats-grid" id="laporan-stats"></div>
+        <div class="card">
+          <h3>Aktif per Paket</h3>
+          <div id="laporan-paket" class="paket-summary"></div>
+        </div>
+      </section>
+
+      <!-- 8. CHECK-IN MEMBER -->
+      <section id="tab-checkin" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Check-in Member (Presensi)</h2>
+            <p class="subtitle">Satu member hanya dicatat sekali per hari kalender dan wajib berstatus aktif.</p>
+          </div>
+        </div>
+
+        <div class="card narrow-card">
+          <form id="checkin-form" class="inline-form">
+            <div class="form-group flex-1">
+              <label for="checkin-id">ID Member</label>
+              <input type="number" id="checkin-id" min="1" placeholder="Contoh: 1001" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Check-in</button>
+          </form>
+          <div id="checkin-result" class="result-box" hidden></div>
+        </div>
+      </section>
+
+      <!-- 9. DAFTAR CHECK-IN HARI INI -->
+      <section id="tab-checkin-hari-ini" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="judul-checkin-hari-ini">Check-in Hari Ini</h2>
+            <p class="subtitle">Daftar anggota yang sudah melakukan check-in pada hari ini.</p>
+          </div>
+          <button class="btn btn-secondary" data-refresh>Refresh Data</button>
+        </div>
+        <div class="card table-card" id="table-checkin-hari-ini"></div>
+      </section>
+
+      <!-- 1. DAFTAR MEMBER BARU -->
+      <section id="tab-daftar-baru" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Pendaftaran Member Baru</h2>
+            <p class="subtitle">Masa berlaku dihitung otomatis 30 hari per bulan mulai saat didaftarkan.</p>
+          </div>
+        </div>
+
+        <div class="card narrow-card">
+          <form id="daftar-form">
+            <div class="form-group">
+              <label for="daftar-nama">Nama Lengkap</label>
+              <input type="text" id="daftar-nama" placeholder="Budi Santoso" required />
+            </div>
+            <div class="form-group">
+              <label for="daftar-telepon">No. Telepon</label>
+              <input type="text" id="daftar-telepon" placeholder="081234567890" required />
+            </div>
+            <div class="form-group">
+              <label for="daftar-paket">Pilihan Paket</label>
+              <select id="daftar-paket" required></select>
+            </div>
+            <div class="form-group">
+              <label for="daftar-bulan">Durasi (Bulan, 1-24)</label>
+              <input type="number" id="daftar-bulan" min="1" max="24" value="1" required />
+            </div>
+            <div class="preview-box" id="daftar-preview">Estimasi Total Bayar: Rp 150.000</div>
+            <button type="submit" class="btn btn-primary full-width">Simpan Member</button>
+          </form>
+          <div id="daftar-result" class="result-box" hidden></div>
+        </div>
+      </section>
+
+      <!-- 2. SEMUA MEMBER -->
+      <section id="tab-semua-member" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Daftar Semua Member</h2>
+            <p class="subtitle">Seluruh data anggota beserta sisa hari dan total kunjungan.</p>
+          </div>
+          <button class="btn btn-secondary" data-refresh>Refresh Data</button>
+        </div>
+        <div class="card table-card" id="table-semua-member"></div>
+      </section>
+
+      <!-- 3. CARI MEMBER -->
+      <section id="tab-cari-member" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Cari Member</h2>
+            <p class="subtitle">Cari berdasarkan ID member persis atau potongan nama.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label for="cari-input">Kata Kunci (ID atau Nama)</label>
+            <input type="text" id="cari-input" placeholder="Ketik ID seperti 1001 atau nama member..." />
+          </div>
+          <div id="table-cari-member" class="table-card"></div>
+        </div>
+      </section>
+
+      <!-- 4. PERPANJANG MEMBERSHIP -->
+      <section id="tab-perpanjang" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Perpanjang Membership</h2>
+            <p class="subtitle">Jika masih aktif, durasi ditambah dari tanggal berakhir lama; jika kedaluwarsa, dari hari ini.</p>
+          </div>
+        </div>
+
+        <div class="card narrow-card">
+          <form id="perpanjang-form">
+            <div class="form-group">
+              <label for="perpanjang-id">ID Member</label>
+              <input type="number" id="perpanjang-id" min="1" placeholder="Contoh: 1001" required />
+            </div>
+            <div id="perpanjang-info" class="info-box" hidden></div>
+            <div class="form-group">
+              <label for="perpanjang-paket">Paket Baru / Lanjutan</label>
+              <select id="perpanjang-paket" required></select>
+            </div>
+            <div class="form-group">
+              <label for="perpanjang-bulan">Durasi Tambahan (Bulan, 1-24)</label>
+              <input type="number" id="perpanjang-bulan" min="1" max="24" value="1" required />
+            </div>
+            <div class="preview-box" id="perpanjang-preview">Biaya Perpanjangan: Rp 150.000</div>
+            <button type="submit" class="btn btn-primary full-width">Proses Perpanjangan</button>
+          </form>
+          <div id="perpanjang-result" class="result-box" hidden></div>
+        </div>
+      </section>
+
+      <!-- 6. KEDALUWARSA / HAMPIR HABIS -->
+      <section id="tab-kedaluwarsa" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Member Kedaluwarsa / Sisa Waktu 7 Hari atau Kurang</h2>
+            <p class="subtitle">Daftar anggota yang perlu dihubungi untuk perpanjangan.</p>
+          </div>
+          <button class="btn btn-secondary" data-refresh>Refresh Data</button>
+        </div>
+        <div class="card table-card" id="table-kedaluwarsa"></div>
+      </section>
+
+      <!-- 10. RIWAYAT KEHADIRAN -->
+      <section id="tab-riwayat" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Riwayat Kehadiran Member</h2>
+            <p class="subtitle">Lihat tanggal dan jam seluruh check-in untuk satu ID member.</p>
+          </div>
+        </div>
+
+        <div class="card narrow-card">
+          <form id="riwayat-form" class="inline-form">
+            <div class="form-group flex-1">
+              <label for="riwayat-id">ID Member</label>
+              <input type="number" id="riwayat-id" min="1" placeholder="Contoh: 1001" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Lihat Riwayat</button>
+          </form>
+          <div id="riwayat-output" class="result-box" hidden></div>
+        </div>
+      </section>
+
+      <!-- 5. HAPUS MEMBER -->
+      <section id="tab-hapus" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Hapus Member</h2>
+            <p class="subtitle">Menghapus member akan ikut menghapus seluruh catatan presensi miliknya.</p>
+          </div>
+        </div>
+
+        <div class="card narrow-card">
+          <form id="hapus-form" class="inline-form">
+            <div class="form-group flex-1">
+              <label for="hapus-id">ID Member</label>
+              <input type="number" id="hapus-id" min="1" placeholder="Contoh: 1001" required />
+            </div>
+            <button type="submit" class="btn btn-danger">Hapus</button>
+          </form>
+          <div id="hapus-result" class="result-box" hidden></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
