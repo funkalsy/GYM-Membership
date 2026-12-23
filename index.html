@@ -22,7 +22,10 @@
         </div>
         <div class="form-group">
           <label for="login-password">Password</label>
-          <input type="password" id="login-password" placeholder="••••••••" required />
+          <div class="password-wrapper">
+            <input type="password" id="login-password" placeholder="••••••••" required />
+            <button type="button" class="toggle-password" data-target="login-password" aria-label="Tampilkan password">👁️</button>
+          </div>
         </div>
         <button type="submit" id="login-btn" class="btn btn-primary full-width">Masuk</button>
         <p id="login-error" class="error-text" hidden></p>
@@ -59,45 +62,49 @@
     </aside>
 
     <main class="main-content">
-        <!-- KELOLA STAF (KHUSUS SUPER ADMIN) -->
-        <section id="tab-kelola-staf" class="tab-panel">
-            <div class="panel-header">
-                <div>
-                <h2>Kelola Akun Staf Operasional</h2>
-                <p class="subtitle">Buat akun login baru untuk staf operasional (hanya akses operasional member & presensi).</p>
-                </div>
-            </div>
+      <!-- KELOLA STAF (KHUSUS SUPER ADMIN) -->
+      <section id="tab-kelola-staf" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Kelola Akun Staf Operasional</h2>
+            <p class="subtitle">Buat akun login baru untuk staf operasional (hanya akses operasional member & presensi).</p>
+          </div>
+        </div>
 
-            <div class="card narrow-card">
-                <form id="buat-staf-form">
-                <div class="form-group">
-                    <label for="staf-nama">Nama Lengkap Staf</label>
-                    <input type="text" id="staf-nama" placeholder="Rina Wijaya" required />
-                </div>
-                <div class="form-group">
-                    <label for="staf-email">Email Login</label>
-                    <input type="email" id="staf-email" placeholder="rina@gym.id" required />
-                </div>
-                <div class="form-group">
-                    <label for="staf-password">Password Awal (min. 6 karakter)</label>
-                    <input type="password" id="staf-password" minlength="6" placeholder="Minimal 6 karakter" required />
-                </div>
-                <div class="form-group">
-                    <label for="staf-role">Hak Akses</label>
-                    <select id="staf-role">
-                    <option value="staf" selected>Staf Operasional (Hanya Operasional)</option>
-                    <option value="super_admin">Super Admin</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary full-width">Buat Akun Staf</button>
-                </form>
-                <div id="buat-staf-result" class="result-box" hidden></div>
+        <div class="card narrow-card">
+          <form id="buat-staf-form">
+            <div class="form-group">
+              <label for="staf-nama">Nama Lengkap Staf</label>
+              <input type="text" id="staf-nama" placeholder="Rina Wijaya" required />
             </div>
+            <div class="form-group">
+              <label for="staf-email">Email Login</label>
+              <input type="email" id="staf-email" placeholder="rina@gym.id" required />
+            </div>
+            <div class="form-group">
+              <label for="staf-password">Password Awal (min. 6 karakter)</label>
+              <div class="password-wrapper">
+                <input type="password" id="staf-password" minlength="6" placeholder="Minimal 6 karakter" required />
+                <button type="button" class="toggle-password" data-target="staf-password" aria-label="Tampilkan password">👁️</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="staf-role">Hak Akses</label>
+              <select id="staf-role">
+                <option value="staf" selected>Staf Operasional (Hanya Operasional)</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Buat Akun Staf</button>
+          </form>
+          <div id="buat-staf-result" class="result-box" hidden></div>
+        </div>
 
-            <div class="card table-card" id="table-daftar-staf"></div>
-        </section>
-        <div id="toast" class="toast" hidden></div>
-    
+        <div class="card table-card" id="table-daftar-staf"></div>
+      </section>
+
+      <div id="toast" class="toast" hidden></div>
+
       <!-- 7. LAPORAN -->
       <section id="tab-laporan" class="tab-panel active">
         <div class="panel-header">
