@@ -771,3 +771,16 @@ document.getElementById("buat-staf-form")?.addEventListener("submit", async (e) 
   await renderDaftarStaf();
   showToast(`Akun staf ${nama} berhasil dibuat.`);
 });
+
+// ---------- Toggle Show / Hide Password ----------
+document.querySelectorAll(".toggle-password").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById(btn.dataset.target);
+    if (!input) return;
+
+    const sedangTutup = input.type === "password";
+    input.type = sedangTutup ? "text" : "password";
+    btn.textContent = sedangTutup ? "🙈" : "👁️";
+    btn.setAttribute("aria-label", sedangTutup ? "Sembunyikan password" : "Tampilkan password");
+  });
+});
